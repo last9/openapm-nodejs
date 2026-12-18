@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- Raise the Node.js 26 floor to 26.15.1 (CVE-2026-143945, V8 `JSON.parse` memory corruption fixed in 26.15.1). Node 22 and 24 are not affected.
 - Require Node.js `^22.23.4 || ^24.22.1 || >=26.12.1` via `engines.node`. Earlier releases trust TLS chains through the compromised eMudhra intermediates ([nodejs/node#66871](https://github.com/nodejs/node/pull/66871)).
 
 ## [0.9.2]

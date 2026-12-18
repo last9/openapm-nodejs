@@ -19,7 +19,7 @@ An APM solution based on metrics and open-source tools such as Prometheus and Gr
 npm install --save @last9/openapm@latest
 ```
 
-Requires Node.js `^22.23.4 || ^24.22.1 || >=26.12.1`. Earlier releases trust
+Requires Node.js `^22.23.4 || ^24.22.1 || >=26.15.1`. Earlier releases trust
 TLS chains through the compromised eMudhra intermediates
 ([nodejs/node#66871](https://github.com/nodejs/node/pull/66871)), which affects
 the HTTPS calls OpenAPM makes to Last9.
