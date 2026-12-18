@@ -5,7 +5,7 @@ import { describe, expect, test } from 'vitest';
 
 // Node releases before these patches accept TLS chains through the
 // compromised eMudhra intermediates (nodejs/node#66871, issue #58).
-const PATCHED_FLOORS = ['22.23.4', '24.22.1', '26.12.1'];
+const PATCHED_FLOORS = ['22.23.4', '24.22.1', '26.15.1'];
 const UNPATCHED = [
   '18.19.0',
   '20.19.5',
@@ -13,7 +13,8 @@ const UNPATCHED = [
   '23.11.1',
   '24.22.0',
   '25.9.0',
-  '26.12.0'
+  '26.12.0',
+  '26.15.0'
 ];
 
 const root = join(__dirname, '..');
