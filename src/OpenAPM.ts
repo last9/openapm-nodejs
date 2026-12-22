@@ -15,7 +15,7 @@ import type { IncomingMessage, ServerResponse, Server } from 'http';
 
 import { getHostIpAddress, getPackageJson, getSanitizedPath } from './utils';
 
-import { instrumentExpress } from './clients/express';
+import { getMaskedBaseUrl, instrumentExpress } from './clients/express';
 import { instrumentMySQL } from './clients/mysql2';
 import { instrumentNestFactory } from './clients/nestjs';
 import { instrumentNextjs } from './clients/nextjs';
@@ -347,7 +347,9 @@ export class OpenAPM extends LevitateEvents {
           }
 
           // Make sure you copy baseURL in case of nested routes.
-          const path = req.route ? req.baseUrl + req.route?.path : pathname;
+          const path = req.route
+            ? getMaskedBaseUrl(req) + req.route?.path
+            : pathname;
 
           const labels: Record<string, string> = {
             path,

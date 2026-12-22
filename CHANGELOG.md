@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Mask the params in the path that an Express router is mounted on. With `app.use('/org/:orgId', router)`, the `path` label had the requested URL (`/org/10/tokens/:tokenId`), so each `orgId` made a new time series. It is now `/org/:orgId/tokens/:tokenId` ([#49](https://github.com/last9/openapm-nodejs/issues/49)).
+
 ### Security
 
 - Raise the Node.js 26 floor to 26.15.1 (CVE-2026-143945, V8 `JSON.parse` memory corruption fixed in 26.15.1). Node 22 and 24 are not affected.
