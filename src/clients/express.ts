@@ -6,27 +6,38 @@ import { Server } from 'http';
 import { AsyncLocalStorage } from 'async_hooks';
 import type { HTTPRequestStore } from '../async-local-storage.http';
 
+// `lazyrouter()` and the `_router` it creates are Express internals, not
+// part of the public `Application`/`Router` typings.
+type ApplicationWithLazyRouter = Express.Application & {
+  lazyrouter: () => void;
+  _router?: Express.Router;
+};
+
 export const instrumentExpress = (
   express: typeof Express,
   redMiddleware: Express.RequestHandler,
   openapm: OpenAPM
 ) => {
-  let redMiddlewareAdded = false;
+  const application = express.application as ApplicationWithLazyRouter;
 
-  const routerProto = express.Router as unknown as Express.Router['prototype'];
-
-  wrap(routerProto, 'use', (original) => {
-    return function wrappedUse(
-      this: typeof original,
-      ...args: Parameters<typeof original>
-    ) {
-      if (!redMiddlewareAdded) {
-        original.apply(this, [redMiddleware]);
-        redMiddlewareAdded = true;
-      }
-      return original.apply(this, args);
-    };
-  });
+  // Attach the RED middleware to each app's own router the moment Express
+  // creates it (`lazyrouter()` runs on an app's first route/middleware
+  // registration, via `.use()`, `.get()`, `.post()`, etc.). Wrapping
+  // `Router.prototype.use` instead would race with any sub-router that gets
+  // its own middleware before being mounted on the app: whichever router's
+  // `.use()` happened to run first, process-wide, would get the RED
+  // middleware, leaving the app's own routes unrecorded.
+  if (!isWrapped(application, 'lazyrouter')) {
+    wrap(application, 'lazyrouter', (original) => {
+      return function wrappedLazyrouter(this: ApplicationWithLazyRouter) {
+        const hadRouter = !!this._router;
+        original.apply(this);
+        if (!hadRouter) {
+          this._router!.use(redMiddleware);
+        }
+      };
+    });
+  }
 
   if (!isWrapped(express.application, 'listen')) {
     wrap(
